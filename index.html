@@ -23,6 +23,10 @@
       --oi-shadow-card-press-offset: 3px 3px 0;
     }
 
+    /* Red side bars without their vertical text: keep the size the three characters gave them */
+    .oi-bar:empty { box-sizing: content-box; width: 1em; }
+    .oi-foot .oi-bar:empty { height: 4.05em; }
+
     /* Nav sits on a 3px ink rule */
     .oi-head { border-bottom: var(--oi-border) solid var(--oi-ink); }
 
@@ -51,19 +55,21 @@
       color: var(--oi-ink);
       transition: background var(--oi-dur-hover) var(--oi-ease);
     }
-    .oi-shelf a:hover { background: var(--oi-yolk); }
+    .oi-shelf a:hover, .oi-shelf a.is-picked { background: var(--oi-yolk); }
+
+    /* Dispense: the cabinet's slot as a button that opens a random project */
+    button.oi-slot {
+      width: 100%;
+      border: 0;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: color var(--oi-dur-hover) var(--oi-ease);
+    }
+    button.oi-slot:hover { color: var(--oi-yolk); }
+    button.oi-slot:active { transform: translateY(1px); }
+    button.oi-slot:focus-visible { outline: 3px solid var(--oi-yolk); outline-offset: 2px; }
     .oi-shelf span { border: var(--oi-border-pill) dashed var(--oi-tan); background: transparent; }
     .oi-shelf svg { width: 52%; height: auto; max-height: 70%; }
-
-    /* Section head: red Japanese kicker over the h2, the filter on the right */
-    .oi-sec-head h2 .oi-jp {
-      display: block;
-      font-size: clamp(1.1rem, 2vw, 1.5rem);
-      line-height: 1.2;
-      color: var(--oi-red);
-      letter-spacing: .1em;
-      margin-bottom: .5rem;
-    }
 
     /* Filter field: an ink-bordered block with the button's hard shadow */
     .oi-search {
@@ -164,16 +170,6 @@
     .oi-proj:active { transform: translate(3px, 3px); box-shadow: var(--oi-shadow-card-press-offset) var(--oi-flavor); }
     .oi-proj:focus-visible { border-radius: var(--oi-radius-card); }
     .oi-proj h3 { font-size: var(--oi-h4); line-height: 1.05; padding-top: .1em; }
-    .oi-proj .oi-jp {
-      display: inline-block;
-      margin-top: .35rem;
-      font-size: .78rem;
-      line-height: 1.2;
-      letter-spacing: .1em;
-      color: var(--oi-ink-soft);
-      border-bottom: var(--oi-border-pill) solid var(--oi-flavor);
-      padding-bottom: 2px;
-    }
     .oi-proj p { margin-top: .45rem; font-size: var(--oi-small); line-height: 1.5; color: var(--oi-ink-muted); }
 
     .oi-proj-icon {
@@ -217,7 +213,7 @@
     .oi-foot .oi-legal a { color: var(--oi-ink); font-weight: 700; }
 
     @media (prefers-reduced-motion: reduce) {
-      .oi .oi-btn, .oi .oi-proj, .oi .oi-proj-arrow, .oi .oi-search input, .oi .oi-shelf a, .oi .oi-chip { transition: none; }
+      .oi .oi-btn, .oi .oi-proj, .oi .oi-proj-arrow, .oi .oi-search input, .oi .oi-shelf a, .oi .oi-chip, .oi button.oi-slot { transition: none; }
       .oi .oi-btn:hover, .oi .oi-btn:active, .oi .oi-proj:hover, .oi .oi-proj:active, .oi .oi-proj:hover .oi-proj-arrow { transform: none; }
     }
   </style>
@@ -226,7 +222,7 @@
 <body class="oi">
   <header class="oi-head">
     <div class="oi-top">
-      <a class="oi-brand" href="#top" aria-label="a-nelas index, top"><b>a-nelas</b><span lang="ja">索引</span></a>
+      <a class="oi-brand" href="#top" aria-label="a-nelas index, top"><b>a-nelas</b></a>
       <nav aria-label="Sections">
         <a href="#projects">Projects</a>
         <a href="https://github.com/a-nelas" rel="noopener">GitHub</a>
@@ -236,7 +232,7 @@
 
   <main id="top">
     <div class="oi-hero">
-      <div class="oi-bar" lang="ja" aria-hidden="true">作品集</div>
+      <div class="oi-bar" aria-hidden="true"></div>
       <div class="oi-copy">
         <h1>Games, tools &amp; simulations.</h1>
         <p class="oi-lede">A compact index of a-nelas GitHub projects and experiments, stocked like a vending machine.</p>
@@ -252,23 +248,23 @@
         </div>
         <p class="oi-hint">Start typing anywhere to filter. Esc clears it.</p>
       </div>
-      <div class="oi-cabinet" aria-hidden="true">
-        <div class="oi-cap"><span>Projects</span><i lang="ja">自動販売機</i></div>
-        <div class="oi-screen">
+      <div class="oi-cabinet">
+        <div class="oi-cap" aria-hidden="true"><span>Projects</span></div>
+        <div class="oi-screen" aria-hidden="true">
           <div class="oi-art oi-shelf" id="shelf"></div>
         </div>
         <div class="oi-tray">
-          <div class="oi-slot" lang="ja">取出口</div>
-          <div class="oi-coin"></div>
+          <button type="button" class="oi-slot" id="dispense" aria-label="Open a random project" title="Open a random project">Dispense</button>
+          <div class="oi-coin" aria-hidden="true"></div>
         </div>
-        <div class="oi-feet"><span></span><span></span></div>
+        <div class="oi-feet" aria-hidden="true"><span></span><span></span></div>
       </div>
     </div>
 
     <section class="oi-how" id="projects" aria-labelledby="projectsTitle">
       <div class="oi-wrap">
         <div class="oi-sec-head">
-          <h2 id="projectsTitle"><span class="oi-jp" lang="ja">作品</span>Pick a project</h2>
+          <h2 id="projectsTitle">Pick a project</h2>
           <div class="oi-search" role="search">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.71.71l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
             <input id="filter" type="search" placeholder="Filter projects…" aria-label="Filter projects" autocomplete="off" />
@@ -290,7 +286,6 @@
               </span>
               <div>
                 <h3>Binomen</h3>
-                <span class="oi-jp" lang="ja">学名</span>
                 <p>Daily game: name the animal from its scientific name, with hints and a sharpening photo.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -307,7 +302,6 @@
               </span>
               <div>
                 <h3>Etimologia do Dia</h3>
-                <span class="oi-jp" lang="ja">語源</span>
                 <p>Daily game in Portuguese: guess where today's word comes from, then follow its path.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -324,7 +318,6 @@
               </span>
               <div>
                 <h3>Image Edit</h3>
-                <span class="oi-jp" lang="ja">画像</span>
                 <p>An image editor for unusual patterns: presets, "Surprise me" and PNG export.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -341,7 +334,6 @@
               </span>
               <div>
                 <h3>Party Games</h3>
-                <span class="oi-jp" lang="ja">パーティー</span>
                 <p>Group game rules in Portuguese, starting with Papelinhos.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -358,7 +350,6 @@
               </span>
               <div>
                 <h3>Capital Coords</h3>
-                <span class="oi-jp" lang="ja">首都</span>
                 <p>Daily game: find today's capital on a night-time globe, then let the eye lock in your guess.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -375,7 +366,6 @@
               </span>
               <div>
                 <h3>Kelvin Wake Duck</h3>
-                <span class="oi-jp" lang="ja">航跡</span>
                 <p>Lead a duck around a lake: its wake always opens at 19.47°, fast or slow.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -392,7 +382,6 @@
               </span>
               <div>
                 <h3>Primedle</h3>
-                <span class="oi-jp" lang="ja">素数</span>
                 <p>Daily game: drop the ball on the prime closest to today's number.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -409,7 +398,6 @@
               </span>
               <div>
                 <h3>Auris Fuel Simulator</h3>
-                <span class="oi-jp" lang="ja">燃費</span>
                 <p>Physics-based fuel use for a Toyota Auris 1.4 D-4D, with 3D airflow and drive mode.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -426,7 +414,6 @@
               </span>
               <div>
                 <h3>Ultimate Jerusalém</h3>
-                <span class="oi-jp" lang="ja">人狼</span>
                 <p>Narrator helper and card maker for Ultimate Werewolf, set in biblical Jerusalem.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -443,7 +430,6 @@
               </span>
               <div>
                 <h3>Nuvem de Palavras</h3>
-                <span class="oi-jp" lang="ja">言葉の雲</span>
                 <p>3D cloud of 10,001 Portuguese nouns, placed by meaning.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -460,7 +446,6 @@
               </span>
               <div>
                 <h3>ASCII Now Playing</h3>
-                <span class="oi-jp" lang="ja">再生中</span>
                 <p>What you're playing on Spotify, drawn in ASCII: album art, synced lyrics and all.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -477,7 +462,6 @@
               </span>
               <div>
                 <h3>Spotify Daily Tracker</h3>
-                <span class="oi-jp" lang="ja">毎日</span>
                 <p>Tracks daily Spotify chart entries and biggest movers.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -494,7 +478,6 @@
               </span>
               <div>
                 <h3>Spotify Stats</h3>
-                <span class="oi-jp" lang="ja">統計</span>
                 <p>Visualize stats and information for any song.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -511,7 +494,6 @@
               </span>
               <div>
                 <h3>Trebuchet</h3>
-                <span class="oi-jp" lang="ja">投石機</span>
                 <p>A trebuchet projectile-launching simulation.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -528,7 +510,6 @@
               </span>
               <div>
                 <h3>Flip 7 Calculator</h3>
-                <span class="oi-jp" lang="ja">計算機</span>
                 <p>Compact utility for quick Flip 7 computations.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -545,7 +526,6 @@
               </span>
               <div>
                 <h3>Altitude Calculator</h3>
-                <span class="oi-jp" lang="ja">高度</span>
                 <p>Simple calculator for altitude-related values.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -562,7 +542,6 @@
               </span>
               <div>
                 <h3>License Plates</h3>
-                <span class="oi-jp" lang="ja">ナンバー</span>
                 <p>Information about license plates in Portugal.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -579,7 +558,6 @@
               </span>
               <div>
                 <h3>Portugal Geoid 3D Viewer</h3>
-                <span class="oi-jp" lang="ja">ジオイド</span>
                 <p>Interactive viewer for the Portugal geoid surface in 3D.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -596,7 +574,6 @@
               </span>
               <div>
                 <h3>Cards &amp; Groups</h3>
-                <span class="oi-jp" lang="ja">カード</span>
                 <p>Interactive tool for grouping and sorting cards.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -613,7 +590,6 @@
               </span>
               <div>
                 <h3>Chameleon Game</h3>
-                <span class="oi-jp" lang="ja">カメレオン</span>
                 <p>Social deduction game with secret words.</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -630,7 +606,6 @@
               </span>
               <div>
                 <h3>Secret Santa QR</h3>
-                <span class="oi-jp" lang="ja">サンタ</span>
                 <p>Secret Santa secrecy based on QR codes. Simple!</p>
               </div>
               <span class="oi-proj-arrow" aria-hidden="true">
@@ -647,7 +622,7 @@
 
   <footer class="oi-foot">
     <div class="oi-wrap">
-      <div class="oi-bar" lang="ja" aria-hidden="true">またね</div>
+      <div class="oi-bar" aria-hidden="true"></div>
       <div class="oi-word">a-nelas<small>Little games, tools and experiments, all open source on GitHub.</small></div>
       <nav aria-label="Footer">
         <a href="#projects">Projects</a>
@@ -673,6 +648,22 @@
         shelf.append(a);
       });
       for (let i = cards.length; i % 3; i++) shelf.append(document.createElement('span'));
+
+      // Dispense: light up a random project's slot on the shelf, then open it
+      const slots = shelf.querySelectorAll('a');
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      document.getElementById('dispense').addEventListener('click', function () {
+        if (this.disabled) return;
+        const i = Math.floor(Math.random() * slots.length);
+        if (still.matches) { location.href = slots[i].href; return; }
+        this.disabled = true;
+        slots[i].classList.add('is-picked');
+        setTimeout(() => {
+          location.href = slots[i].href;
+          // If the page comes back from the back/forward cache, the button works again
+          setTimeout(() => { slots[i].classList.remove('is-picked'); this.disabled = false; }, 1000);
+        }, 450);
+      });
     })();
 
     // Quick filter (press / to focus) and category chips; a card shows when it matches both
